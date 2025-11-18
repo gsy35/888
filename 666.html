@@ -1,0 +1,182 @@
+#include <iostream>
+#include <cmath>
+#include <cstring>
+#include <iomanip>
+using namespace std;
+
+// 任务二：日期类 Date
+class Date {
+private:
+    int year, month, date;
+public:
+    // 初始化函数
+    void Init(int y, int m, int d) {
+        year = y;
+        month = m;
+        date = d;
+    }
+    // 读函数
+    int getYear() { return year; }
+    int getMonth() { return month; }
+    int getDate() { return date; }
+    // 写函数
+    void setYear(int y) { year = y; }
+    void setMonth(int m) { month = m; }
+    void setDate(int d) { date = d; }
+    // 显示日期
+    void display() {
+        cout << year << "年" << month << "月" << date << "日";
+    }
+    // 计算星期几（基姆拉尔森公式）
+    int calWeekday() {
+        int y = year, m = month, d = date;
+        // 1月、2月转为上一年的13、14月
+        if (m == 1 || m == 2) {
+            y--;
+            m += 12;
+        }
+        int weekday = (d + 2 * m + 3 * (m + 1) / 5 + y + y / 4 - y / 100 + y / 400 + 1) % 7;
+        // 0=星期日，1=星期一...6=星期六
+        return weekday;
+    }
+};
+
+// 任务三：三角形类 Triangle
+class Triangle {
+private:
+    double a, b, c;
+public:
+    // 初始化函数
+    void Init(double sideA, double sideB, double sideC) {
+        a = sideA;
+        b = sideB;
+        c = sideC;
+    }
+    // 读函数
+    double getSideA() { return a; }
+    double getSideB() { return b; }
+    double getSideC() { return c; }
+    // 写函数
+    void setSideA(double sideA) { a = sideA; }
+    void setSideB(double sideB) { b = sideB; }
+    void setSideC(double sideC) { c = sideC; }
+    // 判断能否构成三角形
+    bool isTriangle() {
+        return (a + b > c) && (a + c > b) && (b + c > a) && a > 0 && b > 0 && c > 0;
+    }
+    // 计算周长
+    double perimeter() {
+        return isTriangle() ? (a + b + c) : 0;
+    }
+    // 计算面积（海伦公式）
+    double area() {
+        if (!isTriangle()) return 0;
+        double p = (a + b + c) / 2;
+        return sqrt(p * (p - a) * (p - b) * (p - c));
+    }
+    // 判断三角形类型（1=直角，2=锐角，3=钝角，0=不构成三角形）
+    int typeTriangle() {
+        if (!isTriangle()) return 0;
+        // 找出最长边
+        double maxSide = max(max(a, b), c);
+        double x, y;
+        if (maxSide == a) { x = b; y = c; }
+        else if (maxSide == b) { x = a; y = c; }
+        else { x = a; y = b; }
+        // 平方比较（避免精度问题用double计算）
+        double x2 = x * x, y2 = y * y, max2 = maxSide * maxSide;
+        if (fabs(x2 + y2 - max2) < 1e-6) return 1;  // 直角
+        else if (x2 + y2 > max2) return 2;          // 锐角
+        else return 3;                              // 钝角
+    }
+};
+
+// 任务一：校园一卡通类 Card（含系统功能）
+class Card {
+private:
+    string userId;    // 账户ID
+    string userName;  // 用户名
+    double balance;   // 余额（元）
+public:
+    // 初始化函数
+    void Init(string id, string name, double bal) {
+        userId = id;
+        userName = name;
+        balance = bal;
+    }
+    // 读函数
+    string getUserId() { return userId; }
+    string getUserName() { return userName; }
+    double getBalance() { return balance; }
+    // 充值函数
+    bool recharge(double money) {
+        if (money <= 0) return false;
+        balance += money;
+        return true;
+    }
+    // 消费函数
+    bool consume(double money) {
+        if (money <= 0 || money > balance) return false;
+        balance -= money;
+        return true;
+    }
+    // 显示账户信息
+    void displayInfo() {
+        cout << "账户ID：" << userId << endl;
+        cout << "用户名：" << userName << endl;
+        cout << "当前余额：" << fixed << setprecision(2) << balance << "元" << endl;
+    }
+};
+
+// 一卡通系统工具函数（动态数组管理）
+void destroyCards(Card*& cards, int n) {
+    delete[] cards;
+    cards = NULL;
+}
+
+// 主函数（测试所有任务功能）
+int main() {
+    cout << "======= 任务二：日期类测试 =======" << endl;
+    Date d;
+    d.Init(2025, 11, 18);
+    d.display();
+    int weekday = d.calWeekday();
+    string weekStr[] = { "星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六" };
+    cout << " -> " << weekStr[weekday] << endl << endl;
+
+    cout << "======= 任务三：三角形类测试 =======" << endl;
+    Triangle t;
+    t.Init(3, 4, 5);
+    cout << "三角形边长：" << t.getSideA() << "," << t.getSideB() << "," << t.getSideC() << endl;
+    cout << "能否构成三角形：" << (t.isTriangle() ? "是" : "否") << endl;
+    cout << "周长：" << fixed << setprecision(2) << t.perimeter() << "cm" << endl;
+    cout << "面积：" << fixed << setprecision(2) << t.area() << "cm2" << endl;
+    int type = t.typeTriangle();
+    string typeStr[] = { "无效", "直角", "锐角", "钝角" };
+    cout << "三角形类型：" << typeStr[type] << endl << endl;
+
+    cout << "======= 任务一：校园一卡通系统测试 =======" << endl;
+    int userCount = 2;
+    Card* users = new Card[userCount];
+    // 初始化两个用户
+    users[0].Init("11150", "张三", 100.0);
+    users[1].Init("11151", "李四", 200.0);
+
+    // 测试用户1操作
+    cout << "用户1初始信息：" << endl;
+    users[0].displayInfo();
+    users[0].recharge(50);
+    cout << "充值50元后：" << endl;
+    users[0].displayInfo();
+    users[0].consume(35.5);
+    cout << "消费35.5元后：" << endl;
+    users[0].displayInfo();
+
+    // 释放动态数组
+    destroyCards(users, userCount);
+
+    cout << endl << "按任意键退出...";
+    cin.get();
+    cin.get();  // 解决Dev-C++回车残留问题
+    return 0;
+}
